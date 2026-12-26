@@ -19,18 +19,23 @@ jobs:
 
       - name: Find and extract V5 ZIP
         run: |
-          ZIP=$(find . -maxdepth 2 -name "Selvaggem_System_V5.0.zip" -print -quit)
+          ZIP=$(find . -maxdepth 3 -name "Selvaggem_System_V5.0.zip" -print -quit)
+
           if [ -z "$ZIP" ]; then
             echo "ZIP V5 não encontrado!"
             exit 1
           fi
+
           mkdir -p "$RUNNER_TEMP/project"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/project"
+
           PROJECT_DIR=$(dirname "$(find "$RUNNER_TEMP/project" -name settings.gradle.kts -print -quit)")
+
           if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
             echo "Estrutura Android não encontrada no ZIP!"
             exit 1
           fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Set up Java
@@ -40,7 +45,11 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
