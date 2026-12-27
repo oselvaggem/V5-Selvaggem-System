@@ -21,7 +21,7 @@ jobs:
           ZIP_PATH=$(find . -maxdepth 3 -name "Selvaggem_System_V5.1.zip" -print -quit)
 
           if [ -z "$ZIP_PATH" ]; then
-            echo "ERRO: Selvaggem_System_V5.1.zip não encontrado."
+            echo "ERRO: ZIP V5.1 não encontrado."
             exit 1
           fi
 
@@ -31,12 +31,19 @@ jobs:
           PROJECT_DIR=$(find "$RUNNER_TEMP/project" -name "settings.gradle.kts" -printf '%h\n' | head -n 1)
 
           if [ -z "$PROJECT_DIR" ]; then
-            echo "ERRO: Projeto Android não encontrado dentro do ZIP."
-            find "$RUNNER_TEMP/project" -maxdepth 3 -type f
+            echo "ERRO: Projeto Android não encontrado."
             exit 1
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Update Android configuration
+        run: |
+          sed -i 's/compileSdk = 35/compileSdk = 36/' "$PROJECT_DIR/app/build.gradle.kts"
+          sed -i 's/version "8.9.1"/version "8.10.1"/' "$PROJECT_DIR/build.gradle.kts"
+
+          echo "Configuração atualizada:"
+          grep -E 'compileSdk|com.android.application' "$PROJECT_DIR/app/build.gradle.kts" "$PROJECT_DIR/build.gradle.kts"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -49,7 +56,7 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
