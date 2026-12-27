@@ -1,5 +1,5 @@
 
-name: Build Selvaggem V5.1 APK
+name: Build Selvaggem V5.2 APK
 
 on:
   workflow_dispatch:
